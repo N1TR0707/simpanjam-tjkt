@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SIMPANJAM | Unit Produksi TJKT{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3">
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card stat-card grad-blue">
+            <i class="fas fa-boxes icon-bg"></i>
+            <p>Total Barang</p>
+            <h3>{{ total_barang }}</h3>
+            <a href="{{ url_for('barang_list') }}" class="btn btn-light btn-sm mt-2">Lihat Detail <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card stat-card grad-green">
+            <i class="fas fa-users icon-bg"></i>
+            <p>Total Peminjam</p>
+            <h3>{{ total_peminjam }}</h3>
+            <a href="{{ url_for('peminjam_list') }}" class="btn btn-light btn-sm mt-2">Lihat Detail <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card stat-card grad-amber">
+            <i class="fas fa-hand-holding icon-bg"></i>
+            <p>Peminjaman Aktif</p>
+            <h3>{{ peminjaman_aktif }}</h3>
+            <a href="{{ url_for('peminjaman_list') }}" class="btn btn-light btn-sm mt-2">Lihat Detail <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- Notifikasi Jatuh Tempo -->
+{% if lewat_tempo or jatuh_tempo %}
+<div class="row g-3 mt-1">
+    {% if lewat_tempo %}
+    <div class="col-12 col-lg-6">
+        <div class="card border-0" style="border-left: 5px solid #dc2626 !important;">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="badge bg-danger"><i class="fas fa-exclamation-triangle"></i></span>
+                <span class="text-danger fw-bold">Lewat Jatuh Tempo</span>
+                <span class="badge bg-danger ms-auto">{{ lewat_tempo|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for p in lewat_tempo[:5] %}
+                            <tr>
+                                <td>
+                                    <b>{{ p.barang.nama }}</b> <span class="text-muted">x{{ p.jumlah }}</span><br>
+                                    <small class="text-muted">{{ p.peminjam.nama }} · {{ p.peminjam.kelas_unit }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-danger">Telat {{ p.tanggal_kembali_rencana|durasi_telat }}</span><br>
+                                    <small class="text-muted"><i class="fas fa-calendar-day me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}</small><br>
+                                    <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if jatuh_tempo %}
+    <div class="col-12 col-lg-6">
+        <div class="card border-0" style="border-left: 5px solid #f59e0b !important;">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i></span>
+                <span class="fw-bold" style="color:#b45309;">Jatuh Tempo Hari Ini / Besok</span>
+                <span class="badge bg-warning text-dark ms-auto">{{ jatuh_tempo|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for p in jatuh_tempo[:5] %}
+                            <tr>
+                                <td>
+                                    <b>{{ p.barang.nama }}</b> <span class="text-muted">x{{ p.jumlah }}</span><br>
+                                    <small class="text-muted">{{ p.peminjam.nama }} · {{ p.peminjam.kelas_unit }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-warning text-dark">{{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}</span><br>
+                                    <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Statistik Grafik -->
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="fas fa-chart-line text-primary me-2"></i>Tren Peminjaman (6 Bulan)</div>
+            <div class="card-body"><canvas id="chartTren" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-header"><i class="fas fa-fire text-danger me-2"></i>Barang Terpopuler</div>
+            <div class="card-body"><canvas id="chartBarang" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-header"><i class="fas fa-school text-success me-2"></i>Kelas Paling Aktif</div>
+            <div class="card-body"><canvas id="chartKelas" height="220"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Aksi Cepat -->
+<div class="row mt-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <h5 class="fw-bold mb-1"><i class="fas fa-network-wired text-primary"></i> Selamat Datang di SIMPANJAM</h5>
+                <p class="text-muted small mb-3">Sistem Peminjaman Barang — Unit Produksi TJKT · SMK Negeri 2 Demak</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="{{ url_for('peminjaman_tambah') }}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-1"></i> Buat Peminjaman
+                    </a>
+                    <a href="{{ url_for('scan') }}" class="btn btn-success">
+                        <i class="fas fa-qrcode me-1"></i> Scan QR
+                    </a>
+                    <a href="{{ url_for('laporan') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-excel me-1"></i> Laporan Bulanan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+const gridColor = isDark ? 'rgba(148,163,184,.2)' : 'rgba(100,116,139,.15)';
+const tickColor = isDark ? '#cbd5e1' : '#64748b';
+Chart.defaults.color = tickColor;
+
+const warna = ['#2563eb', '#06b6d4', '#059669', '#f59e0b', '#dc2626'];
+
+// Chart Tren Peminjaman
+new Chart(document.getElementById('chartTren'), {
+    type: 'line',
+    data: {
+        labels: {{ tren_labels | tojson }},
+        datasets: [{
+            label: 'Jumlah Peminjaman',
+            data: {{ tren_data | tojson }},
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            fill: true, tension: 0.4,
+            pointBackgroundColor: '#2563eb', pointRadius: 4
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Chart Barang Terpopuler
+new Chart(document.getElementById('chartBarang'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ top_barang_labels | tojson }},
+        datasets: [{ data: {{ top_barang_data | tojson }}, backgroundColor: warna, borderWidth: 2, borderColor: isDark ? '#1e293b' : '#fff' }]
+    },
+    options: {
+        cutout: '62%',
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, padding: 8 } } }
+    }
+});
+
+// Chart Kelas Paling Aktif
+new Chart(document.getElementById('chartKelas'), {
+    type: 'bar',
+    data: {
+        labels: {{ top_kelas_labels | tojson }},
+        datasets: [{
+            label: 'Peminjaman',
+            data: {{ top_kelas_data | tojson }},
+            backgroundColor: '#06b6d4', borderRadius: 6, barThickness: 18
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor } },
+            y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+        }
+    }
+});
+</script>
+{% endblock %}

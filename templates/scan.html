@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Scan QR Barang{% endblock %}
+{% block page_title %}Scan QR Barang{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4"><i class="fas fa-qrcode"></i> Scan QR Barang</h2>
+
+    <div class="row">
+        <!-- Scanner -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-camera"></i> Kamera Scanner
+                </div>
+                <div class="card-body text-center">
+                    <div id="reader" style="width: 100%; max-width: 400px; margin: 0 auto;"></div>
+                    <div id="kamera-status" class="text-muted mt-2">
+                        <small>Arahkan kamera ke label QR barang</small>
+                    </div>
+                    <hr>
+                    <div class="input-group" style="max-width: 400px; margin: 0 auto;">
+                        <input type="text" id="input-manual" class="form-control"
+                               placeholder="Atau ketik kode barang, mis: TJKT-001">
+                        <button class="btn btn-primary" onclick="cariManual()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hasil Scan -->
+        <div class="col-md-6">
+            <div id="hasil-area">
+                <div class="card">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="fas fa-qrcode fa-3x mb-3"></i>
+                        <p>Hasil scan akan muncul di sini</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+let scanner = null;
+let scanAktif = true;
+
+function onScanSuccess(decodedText) {
+    if (!scanAktif) return;
+    scanAktif = false;
+
+    // Format QR: SIMPANJAM-TJKT|KODE|NAMA
+    let kode = decodedText;
+    if (decodedText.includes('|')) {
+        kode = decodedText.split('|')[1];
+    }
+    cariBarang(kode);
+
+    // Jeda 4 detik sebelum bisa scan lagi
+    setTimeout(() => { scanAktif = true; }, 4000);
+}
+
+function cariManual() {
+    const kode = document.getElementById('input-manual').value.trim();
+    if (kode) cariBarang(kode);
+}
+
+function cariBarang(kode) {
+    fetch(`/api/scan/${encodeURIComponent(kode)}`)
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                tampilkanError(data.message || 'Barang tidak ditemukan');
+                return;
+            }
+            tampilkanHasil(data);
+        })
+        .catch(() => tampilkanError('Barang dengan kode "' + kode + '" tidak ditemukan.'));
+}
+
+function tampilkanHasil(data) {
+    const b = data.barang;
+    let stokBadge = b.jumlah_tersedia > 0
+        ? `<span class="badge bg-success">${b.jumlah_tersedia} tersedia</span>`
+        : `<span class="badge bg-danger">Stok habis</span>`;
+
+    let aktifHtml = '';
+    if (data.peminjaman_aktif.length > 0) {
+        aktifHtml = `<hr><h6><i class="fas fa-hand-holding"></i> Sedang Dipinjam:</h6>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light"><tr>
+                    <th>Peminjam</th><th>Jml</th><th>Batas Kembali</th><th>Aksi</th>
+                </tr></thead>
+                <tbody>` +
+            data.peminjaman_aktif.map(p => `
+                <tr class="${p.telat ? 'table-danger' : ''}">
+                    <td>${p.peminjam}</td>
+                    <td>${p.jumlah}</td>
+                    <td>${p.tanggal_kembali}${p.telat ? ' <span class="badge bg-danger">Telat</span>' : ''}</td>
+                    <td>
+                        <a href="/peminjaman/kembali/${p.id}" class="btn btn-sm btn-success"
+                           onclick="return confirm('Proses pengembalian untuk ${p.peminjam}?')">
+                            <i class="fas fa-check"></i> Kembali
+                        </a>
+                    </td>
+                </tr>`).join('') +
+            '</tbody></table>';
+    }
+
+    let tombolPinjam = b.jumlah_tersedia > 0
+        ? `<a href="${data.url_pinjam}" class="btn btn-primary">
+               <i class="fas fa-plus"></i> Buat Peminjaman
+           </a>`
+        : '';
+
+    document.getElementById('hasil-area').innerHTML = `
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-box"></i> ${b.nama}
+            </div>
+            <div class="card-body">
+                <p class="mb-1">Kode: <span class="badge bg-secondary">${b.kode}</span></p>
+                <p class="mb-1">Kondisi: ${b.kondisi}</p>
+                <p class="mb-3">Stok: ${stokBadge} dari ${b.jumlah_total} total</p>
+                <div class="d-flex gap-2">
+                    ${tombolPinjam}
+                    <a href="${data.url_detail}" class="btn btn-outline-secondary">
+                        <i class="fas fa-eye"></i> Detail
+                    </a>
+                </div>
+                ${aktifHtml}
+            </div>
+        </div>`;
+}
+
+function tampilkanError(pesan) {
+    document.getElementById('hasil-area').innerHTML = `
+        <div class="card border-danger">
+            <div class="card-body text-center text-danger py-4">
+                <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                <p class="mb-0">${pesan}</p>
+            </div>
+        </div>`;
+}
+
+// Mulai scanner
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        scanner = new Html5Qrcode("reader");
+        scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            onScanSuccess,
+            () => {} // abaikan error per-frame
+        ).catch(err => {
+            document.getElementById('kamera-status').innerHTML =
+                '<small class="text-danger"><i class="fas fa-exclamation-triangle"></i> Kamera tidak tersedia / izin ditolak. Gunakan input manual.</small>';
+        });
+    } catch (e) {
+        document.getElementById('kamera-status').innerHTML =
+            '<small class="text-danger">Kamera tidak tersedia. Gunakan input manual.</small>';
+    }
+});
+
+// Enter di input manual
+document.getElementById('input-manual').addEventListener('keypress', e => {
+    if (e.key === 'Enter') { e.preventDefault(); cariManual(); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Kategori{% endblock %}
+{% block page_title %}Form Kategori{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">{{ action }} Kategori</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Kategori <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" class="form-control" 
+                                   value="{% if kategori %}{{ kategori.nama }}{% endif %}" 
+                                   placeholder="Contoh: Elektronik, Alat Olahraga" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Keterangan</label>
+                            <textarea name="keterangan" class="form-control" rows="3" 
+                                      placeholder="Deskripsi singkat kategori">{% if kategori %}{{ kategori.keterangan }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('kategori_list') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

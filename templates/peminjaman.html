@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Peminjaman Aktif{% endblock %}
+{% block page_title %}Peminjaman Aktif{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Peminjaman Aktif</h2>
+        <a href="{{ url_for('peminjaman_tambah') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tambah Peminjaman
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal Pinjam</th>
+                            <th>Barang</th>
+                            <th>Jumlah</th>
+                            <th>Peminjam</th>
+                            <th>Kelas/Unit</th>
+                            <th>Rencana Kembali</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if peminjaman %}
+                            {% for p in peminjaman %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ p.tanggal_pinjam.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ p.barang.nama }}</td>
+                                <td><span class="badge bg-info">{{ p.jumlah }}</span></td>
+                                <td>{{ p.peminjam.nama }}</td>
+                                <td>{{ p.peminjam.kelas_unit }}</td>
+                                <td>
+                                    {% if p.tanggal_kembali_rencana < now %}
+                                        <span class="badge bg-danger">{{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}</span>
+                                        <br><small class="text-muted"><i class="fas fa-clock me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small>
+                                        <br><small class="text-danger">Telat {{ p.tanggal_kembali_rencana|durasi_telat }}</small>
+                                    {% else %}
+                                        {{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}
+                                        <br><small class="text-muted"><i class="fas fa-clock me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-warning">{{ p.status }}</span></td>
+                                <td>
+                                    <a href="{{ url_for('peminjaman_kembali', id=p.id) }}"
+                                       class="btn btn-sm btn-success"
+                                       onclick="return confirm('Konfirmasi pengembalian barang?')">
+                                        <i class="fas fa-check"></i> Kembali
+                                    </a>
+                                    <a href="{{ url_for('peminjaman_bukti', id=p.id) }}"
+                                       class="btn btn-sm btn-secondary" target="_blank" title="Cetak Bukti">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="fas fa-hand-holding fa-3x mb-3"></i>
+                                    <p>Tidak ada peminjaman aktif</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

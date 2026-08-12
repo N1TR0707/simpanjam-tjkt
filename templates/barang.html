@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Data Barang{% endblock %}
+{% block page_title %}Data Barang{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Data Barang</h2>
+        <div>
+            <a href="{{ url_for('barang_label_semua') }}" class="btn btn-secondary" target="_blank">
+                <i class="fas fa-qrcode"></i> Cetak Semua Label QR
+            </a>
+            <a href="{{ url_for('barang_tambah') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Tambah Barang
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Pencarian & Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('barang_list') }}" class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Cari kode / nama barang..." value="{{ q }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="kategori" class="form-select">
+                        <option value="">-- Semua Kategori --</option>
+                        {% for k in kategori_list %}
+                        <option value="{{ k.id }}" {% if kategori_id|string == k.id|string %}selected{% endif %}>
+                            {{ k.nama }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Cari
+                    </button>
+                    {% if q or kategori_id %}
+                    <a href="{{ url_for('barang_list') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Reset
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Kode</th>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th>Jumlah Total</th>
+                            <th>Tersedia</th>
+                            <th>Kondisi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if barang %}
+                            {% for item in barang %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><span class="badge bg-secondary">{{ item.kode }}</span></td>
+                                <td>
+                                    <a href="{{ url_for('barang_detail', id=item.id) }}" class="text-decoration-none">
+                                        {{ item.nama }}
+                                    </a>
+                                </td>
+                                <td>{{ item.kategori.nama if item.kategori else '-' }}</td>
+                                <td>{{ item.jumlah_total }}</td>
+                                <td>
+                                    {% if item.jumlah_tersedia == 0 %}
+                                        <span class="badge bg-danger">{{ item.jumlah_tersedia }}</span>
+                                    {% elif item.jumlah_tersedia < item.jumlah_total %}
+                                        <span class="badge bg-warning">{{ item.jumlah_tersedia }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">{{ item.jumlah_tersedia }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.kondisi == 'Baik' %}
+                                        <span class="badge bg-success">{{ item.kondisi }}</span>
+                                    {% elif item.kondisi == 'Rusak Ringan' %}
+                                        <span class="badge bg-warning">{{ item.kondisi }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ item.kondisi }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('barang_detail', id=item.id) }}" class="btn btn-sm btn-info" title="Detail & Riwayat">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('barang_label', id=item.id) }}" class="btn btn-sm btn-secondary" title="Label QR" target="_blank">
+                                        <i class="fas fa-qrcode"></i>
+                                    </a>
+                                    <a href="{{ url_for('barang_edit', id=item.id) }}" class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ url_for('barang_hapus', id=item.id) }}"
+                                       class="btn btn-sm btn-danger" title="Hapus"
+                                       onclick="return confirm('Yakin hapus barang ini?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <p>{% if q or kategori_id %}Tidak ada barang yang cocok dengan pencarian{% else %}Belum ada data barang{% endif %}</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

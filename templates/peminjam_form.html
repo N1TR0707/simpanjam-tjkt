@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Peminjam{% endblock %}
+{% block page_title %}Form Peminjam{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">{{ action }} Peminjam</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" class="form-control" 
+                                   value="{% if peminjam %}{{ peminjam.nama }}{% endif %}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">NIS/NIP <span class="text-danger">*</span></label>
+                            <input type="text" name="nis_nip" class="form-control" 
+                                   value="{% if peminjam %}{{ peminjam.nis_nip }}{% endif %}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kelas/Unit</label>
+                            <input type="text" name="kelas_unit" class="form-control" 
+                                   value="{% if peminjam %}{{ peminjam.kelas_unit }}{% endif %}" 
+                                   placeholder="Contoh: XII RPL 1">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kontak</label>
+                            <input type="text" name="kontak" class="form-control" 
+                                   value="{% if peminjam %}{{ peminjam.kontak }}{% endif %}" 
+                                   placeholder="Nomor HP / Email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Alamat</label>
+                            <textarea name="alamat" class="form-control" rows="3">{% if peminjam %}{{ peminjam.alamat }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('peminjam_list') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

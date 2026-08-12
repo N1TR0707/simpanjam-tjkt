@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SIMPANJAM - Unit Produksi TJKT{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sj-primary: #2563eb;
+            --sj-primary-dark: #1e40af;
+            --sj-accent: #06b6d4;
+            --sj-sidebar-w: 260px;
+            --sj-radius: 16px;
+            --sj-shadow: 0 4px 20px rgba(15, 23, 42, .08);
+            --sj-shadow-lg: 0 10px 40px rgba(15, 23, 42, .12);
+            --sj-bg: #f1f5f9;
+            --sj-card: #ffffff;
+            --sj-text: #0f172a;
+            --sj-muted: #64748b;
+            --sj-border: #e2e8f0;
+        }
+        [data-theme="dark"] {
+            --sj-bg: #0f172a;
+            --sj-card: #1e293b;
+            --sj-text: #f1f5f9;
+            --sj-muted: #94a3b8;
+            --sj-border: #334155;
+            --sj-shadow: 0 4px 20px rgba(0, 0, 0, .3);
+            --sj-shadow-lg: 0 10px 40px rgba(0, 0, 0, .4);
+        }
+
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background: var(--sj-bg); color: var(--sj-text); transition: background .3s, color .3s; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: var(--sj-sidebar-w);
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 45%, #0e7490 100%);
+            color: #fff; padding: 20px 14px;
+            display: flex; flex-direction: column;
+            z-index: 1040; transition: transform .3s ease;
+        }
+        .sidebar .brand {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px 18px; margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,.18);
+            text-decoration: none; color: #fff;
+        }
+        .sidebar .brand .logo {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(255,255,255,.16);
+            display: grid; place-items: center; font-size: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .sidebar .brand b { font-size: 17px; line-height: 1.1; display: block; }
+        .sidebar .brand small { font-size: 11px; opacity: .8; }
+        .sidebar .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; opacity: .6; padding: 12px 12px 6px; }
+        .sidebar .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); padding: 10px 12px;
+            border-radius: 10px; margin-bottom: 2px; font-weight: 500;
+            transition: background .2s, color .2s, transform .15s;
+        }
+        .sidebar .nav-link i { width: 20px; text-align: center; font-size: 15px; }
+        .sidebar .nav-link:hover { background: rgba(255,255,255,.14); color: #fff; transform: translateX(3px); }
+        .sidebar .nav-link.active { background: #fff; color: var(--sj-primary-dark); font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+        .sidebar .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.18); }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-wrap { margin-left: var(--sj-sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar {
+            position: sticky; top: 0; z-index: 1030;
+            background: color-mix(in srgb, var(--sj-card) 82%, transparent);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--sj-border);
+            padding: 12px 22px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .topbar .page-title { font-weight: 700; font-size: 18px; margin: 0; }
+        .content { padding: 22px; flex: 1; }
+
+        /* ===== CARDS ===== */
+        .card {
+            border: 1px solid var(--sj-border);
+            background: var(--sj-card);
+            border-radius: var(--sj-radius);
+            box-shadow: var(--sj-shadow);
+            margin-bottom: 20px;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .card-header { background: transparent; border-bottom: 1px solid var(--sj-border); font-weight: 600; padding: 14px 18px; }
+        .card-body { padding: 18px; }
+
+        /* Stat cards */
+        .stat-card {
+            position: relative; overflow: hidden;
+            border: none; border-radius: var(--sj-radius);
+            color: #fff; padding: 22px;
+            min-height: 150px;
+        }
+        .stat-card::after {
+            content: ''; position: absolute; right: -30px; top: -30px;
+            width: 120px; height: 120px; border-radius: 50%;
+            background: rgba(255,255,255,.12);
+        }
+        .stat-card::before {
+            content: ''; position: absolute; right: 20px; bottom: -40px;
+            width: 100px; height: 100px; border-radius: 50%;
+            background: rgba(255,255,255,.08);
+        }
+        .stat-card i.icon-bg { position: absolute; right: 18px; top: 18px; font-size: 46px; opacity: .25; }
+        .stat-card h3 { font-size: 34px; font-weight: 800; margin: 6px 0 2px; }
+        .stat-card p { margin: 0; opacity: .9; font-size: 13px; font-weight: 500; }
+        .stat-card .btn { position: relative; z-index: 2; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .grad-blue { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+        .grad-green { background: linear-gradient(135deg, #059669, #34d399); }
+        .grad-amber { background: linear-gradient(135deg, #d97706, #fbbf24); }
+        .grad-red { background: linear-gradient(135deg, #dc2626, #f87171); }
+
+        /* ===== TABLES ===== */
+        .table { color: var(--sj-text); margin-bottom: 0; }
+        .table > :not(caption) > * > * { background: transparent; color: inherit; border-color: var(--sj-border); padding: 12px 14px; }
+        .table thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--sj-muted); font-weight: 700; }
+        .table-hover tbody tr:hover { background: color-mix(in srgb, var(--sj-primary) 6%, transparent); }
+        .table-responsive { border-radius: 12px; }
+
+        /* ===== FORMS & BUTTONS ===== */
+        .form-control, .form-select {
+            background: var(--sj-card); color: var(--sj-text);
+            border: 1.5px solid var(--sj-border); border-radius: 10px; padding: 10px 14px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: var(--sj-card); color: var(--sj-text);
+            border-color: var(--sj-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+        }
+        .form-label { font-weight: 600; font-size: 13px; }
+        .btn { border-radius: 10px; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, var(--sj-primary), var(--sj-accent)); border: none; }
+        .btn-primary:hover { background: linear-gradient(135deg, var(--sj-primary-dark), #0891b2); transform: translateY(-1px); }
+        .btn-success { background: linear-gradient(135deg, #059669, #34d399); border: none; }
+        .btn-success:hover { transform: translateY(-1px); }
+
+        /* ===== ALERTS / BADGES ===== */
+        .alert { border-radius: 12px; border: none; box-shadow: var(--sj-shadow); }
+        .badge { border-radius: 999px; padding: 6px 10px; font-weight: 600; }
+
+        /* ===== BOTTOM NAV (MOBILE) ===== */
+        .bottom-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1040;
+            background: var(--sj-card); border-top: 1px solid var(--sj-border);
+            padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+        }
+        .bottom-nav a {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 6px 0; color: var(--sj-muted); text-decoration: none;
+            font-size: 10px; font-weight: 600; border-radius: 10px;
+        }
+        .bottom-nav a i { font-size: 18px; }
+        .bottom-nav a.active { color: var(--sj-primary); }
+
+        .sidebar-toggle { display: none; }
+        .sidebar-backdrop { display: none; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); width: 280px; }
+            .sidebar.show { transform: translateX(0); box-shadow: 0 0 60px rgba(0,0,0,.4); }
+            .sidebar-backdrop.show {
+                display: block; position: fixed; inset: 0; z-index: 1039;
+                background: rgba(15, 23, 42, .5); backdrop-filter: blur(2px);
+            }
+            .main-wrap { margin-left: 0; }
+            .bottom-nav { display: flex; }
+            .content { padding: 16px 14px 90px; }
+            .sidebar-toggle { display: inline-flex; }
+            .stat-card h3 { font-size: 28px; }
+        }
+
+        /* Animasi masuk */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .content > * { animation: fadeUp .35s ease both; }
+        .content > *:nth-child(2) { animation-delay: .05s; }
+        .content > *:nth-child(3) { animation-delay: .1s; }
+
+        /* Dark mode misc */
+        [data-theme="dark"] .table-light, [data-theme="dark"] .table-light th {
+            background: #243447 !important; color: #cbd5e1 !important;
+        }
+        [data-theme="dark"] .text-muted { color: var(--sj-muted) !important; }
+        [data-theme="dark"] .btn-light { background: #334155; border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .modal-content { background: var(--sj-card); color: var(--sj-text); }
+    </style>
+</head>
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="logo"><i class="fas fa-network-wired"></i></span>
+            <span><b>SIMPANJAM</b><small>Unit Produksi TJKT</small></span>
+        </a>
+
+        <div class="nav-label">Menu Utama</div>
+        <nav class="nav flex-column">
+            <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('barang') }}" href="{{ url_for('barang_list') }}">
+                <i class="fas fa-boxes"></i> Barang
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('kategori') }}" href="{{ url_for('kategori_list') }}">
+                <i class="fas fa-tags"></i> Kategori
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('peminjam_') and 'peminjaman' not in request.endpoint }}" href="{{ url_for('peminjam_list') }}">
+                <i class="fas fa-users"></i> Peminjam
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('peminjaman') }}" href="{{ url_for('peminjaman_list') }}">
+                <i class="fas fa-hand-holding"></i> Peminjaman
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'scan' }}" href="{{ url_for('scan') }}">
+                <i class="fas fa-qrcode"></i> Scan QR
+            </a>
+
+            <div class="nav-label">Lainnya</div>
+            <a class="nav-link {{ 'active' if request.endpoint == 'history' }}" href="{{ url_for('history') }}">
+                <i class="fas fa-history"></i> History
+            </a>
+            <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('laporan') }}" href="{{ url_for('laporan') }}">
+                <i class="fas fa-file-excel"></i> Laporan
+            </a>
+        </nav>
+
+        <div class="side-footer d-none d-lg-block">
+            <div class="d-flex align-items-center gap-2 px-2 py-2">
+                <div class="rounded-circle bg-white bg-opacity-25 d-grid" style="width:38px;height:38px;place-items:center;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div style="font-size:12px;">
+                    <b>{{ current_user.nama_lengkap or current_user.username }}</b><br>
+                    <span class="opacity-75">{{ 'Administrator' if current_user.is_admin() else 'Petugas' }}</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main-wrap">
+        <!-- Topbar -->
+        <div class="topbar">
+            <button class="btn btn-sm btn-outline-secondary sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="page-title">{% block page_title %}SIMPANJAM{% endblock %}</h1>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" id="themeToggle" title="Mode gelap/terang">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle"></i>
+                        <span class="d-none d-sm-inline">{{ current_user.nama_lengkap or current_user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text small text-muted">
+                            {{ 'Admin' if current_user.is_admin() else 'Petugas' }}
+                        </span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('ganti_password') }}"><i class="fas fa-key me-2"></i>Ganti Password</a></li>
+                        {% if current_user.is_admin() %}
+                        <li><a class="dropdown-item" href="{{ url_for('users_list') }}"><i class="fas fa-users-cog me-2"></i>Kelola User</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- ===== BOTTOM NAV (MOBILE) ===== -->
+    <nav class="bottom-nav">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">
+            <i class="fas fa-home"></i>Home
+        </a>
+        <a href="{{ url_for('barang_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('barang') }}">
+            <i class="fas fa-boxes"></i>Barang
+        </a>
+        <a href="{{ url_for('scan') }}" class="{{ 'active' if request.endpoint == 'scan' }}">
+            <i class="fas fa-qrcode"></i>Scan
+        </a>
+        <a href="{{ url_for('peminjaman_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('peminjaman') }}">
+            <i class="fas fa-hand-holding"></i>Pinjam
+        </a>
+        <a href="{{ url_for('laporan') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('laporan') }}">
+            <i class="fas fa-file-excel"></i>Laporan
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar toggle (mobile)
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            backdrop.classList.toggle('show');
+        });
+        backdrop?.addEventListener('click', () => {
+            sidebar.classList.remove('show');
+            backdrop.classList.remove('show');
+        });
+
+        // Dark mode (persist localStorage)
+        const html = document.documentElement;
+        const themeIcon = document.getElementById('themeIcon');
+        function setTheme(t) {
+            if (t === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                html.setAttribute('data-bs-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                html.removeAttribute('data-theme');
+                html.setAttribute('data-bs-theme', 'light');
+                themeIcon.className = 'fas fa-moon';
+            }
+            localStorage.setItem('sj-theme', t);
+        }
+        setTheme(localStorage.getItem('sj-theme') || 'light');
+        document.getElementById('themeToggle')?.addEventListener('click', () => {
+            setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

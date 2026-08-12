@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Peminjaman{% endblock %}
+{% block page_title %}Tambah Peminjaman{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Tambah Peminjaman</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Barang <span class="text-danger">*</span></label>
+                            <select name="barang_id" class="form-select" required id="barangSelect">
+                                <option value="">Pilih Barang</option>
+                                {% for b in barang_list %}
+                                <option value="{{ b.id }}" data-tersedia="{{ b.jumlah_tersedia }}"
+                                    {% if barang_terpilih == b.id %}selected{% endif %}>
+                                    {{ b.kode }} - {{ b.nama }} - Tersedia: {{ b.jumlah_tersedia }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Peminjam <span class="text-danger">*</span></label>
+                            <select name="peminjam_id" class="form-select" required>
+                                <option value="">Pilih Peminjam</option>
+                                {% for p in peminjam_list %}
+                                <option value="{{ p.id }}">{{ p.nama }} - {{ p.nis_nip }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah <span class="text-danger">*</span></label>
+                            <input type="number" name="jumlah" class="form-control" min="1" required id="jumlahInput">
+                            <small class="text-muted" id="stockInfo"></small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal & Jam Rencana Kembali <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="tanggal_kembali_rencana" class="form-control" required>
+                            <small class="text-muted"><i class="fas fa-clock me-1"></i>Tentukan batas tanggal dan jam pengembalian.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Keterangan</label>
+                            <textarea name="keterangan" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('peminjaman_list') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateStok() {
+        const select = document.getElementById('barangSelect');
+        const selected = select.options[select.selectedIndex];
+        const tersedia = selected.dataset.tersedia;
+        const jumlahInput = document.getElementById('jumlahInput');
+        const stockInfo = document.getElementById('stockInfo');
+
+        if (tersedia) {
+            jumlahInput.max = tersedia;
+            stockInfo.textContent = 'Maksimal: ' + tersedia;
+        }
+    }
+    document.getElementById('barangSelect').addEventListener('change', updateStok);
+    // Jalankan saat halaman dibuka (untuk pre-select dari scan QR)
+    updateStok();
+</script>
+{% endblock %}

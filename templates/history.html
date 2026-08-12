@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}History Peminjaman{% endblock %}
+{% block page_title %}History Peminjaman{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">History Peminjaman</h2>
+
+    <!-- Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('history') }}" class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Cari barang / peminjam..." value="{{ q }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">-- Semua Status --</option>
+                        <option value="Dipinjam" {% if status == 'Dipinjam' %}selected{% endif %}>Dipinjam</option>
+                        <option value="Dikembalikan" {% if status == 'Dikembalikan' %}selected{% endif %}>Dikembalikan</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="dari" class="form-control" value="{{ dari }}" title="Dari tanggal">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="sampai" class="form-control" value="{{ sampai }}" title="Sampai tanggal">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    {% if q or status or dari or sampai %}
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Reset
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal Pinjam</th>
+                            <th>Barang</th>
+                            <th>Jumlah</th>
+                            <th>Peminjam</th>
+                            <th>Kelas/Unit</th>
+                            <th>Rencana Kembali</th>
+                            <th>Tanggal Kembali</th>
+                            <th>Status</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if peminjaman %}
+                            {% for p in peminjaman %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ p.tanggal_pinjam.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('barang_detail', id=p.barang.id) }}" class="text-decoration-none">
+                                        {{ p.barang.nama }}
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-info">{{ p.jumlah }}</span></td>
+                                <td>{{ p.peminjam.nama }}</td>
+                                <td>{{ p.peminjam.kelas_unit }}</td>
+                                <td>{{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}<br><small class="text-muted"><i class="fas fa-clock me-1"></i>{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small></td>
+                                <td>
+                                    {% if p.tanggal_kembali_aktual %}
+                                        {{ p.tanggal_kembali_aktual.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p.status == 'Dikembalikan' %}
+                                        <span class="badge bg-success">{{ p.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ p.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ p.keterangan if p.keterangan else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-4">
+                                    <i class="fas fa-history fa-3x mb-3"></i>
+                                    <p>{% if q or status or dari or sampai %}Tidak ada hasil yang cocok{% else %}Belum ada history peminjaman{% endif %}</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan Peminjaman{% endblock %}
+{% block page_title %}Laporan Peminjaman{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-file-excel"></i> Laporan Peminjaman</h2>
+
+    <!-- Filter Bulan -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('laporan') }}" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Periode Bulan</label>
+                    <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+                </div>
+                <div class="col-md-8">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Tampilkan
+                    </button>
+                    <a href="{{ url_for('laporan_export', bulan=bulan) }}" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </a>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Cetak
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hasil Laporan -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <span><strong>Periode: {{ nama_bulan }}</strong></span>
+            <span>Total Transaksi: <strong>{{ transaksi|length }}</strong></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Tgl Pinjam</th>
+                            <th>Kode</th>
+                            <th>Barang</th>
+                            <th>Jml</th>
+                            <th>Peminjam</th>
+                            <th>Kelas/Unit</th>
+                            <th>Rencana Kembali</th>
+                            <th>Kembali Aktual</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if transaksi %}
+                            {% for t in transaksi %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ t.tanggal_pinjam.strftime('%d/%m/%Y') }}</td>
+                                <td><span class="badge bg-secondary">{{ t.barang.kode }}</span></td>
+                                <td>{{ t.barang.nama }}</td>
+                                <td>{{ t.jumlah }}</td>
+                                <td>{{ t.peminjam.nama }}</td>
+                                <td>{{ t.peminjam.kelas_unit or '-' }}</td>
+                                <td>{{ t.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}<br><small class="text-muted">{{ t.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small></td>
+                                <td>{{ t.tanggal_kembali_aktual.strftime('%d/%m/%Y') if t.tanggal_kembali_aktual else '-' }}</td>
+                                <td>
+                                    {% if t.status == 'Dikembalikan' %}
+                                        <span class="badge bg-success">{{ t.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ t.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-4">
+                                    <i class="fas fa-file-excel fa-3x mb-3"></i>
+                                    <p>Tidak ada transaksi pada periode ini</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .card:first-of-type, .btn { display: none !important; }
+}
+</style>
+{% endblock %}

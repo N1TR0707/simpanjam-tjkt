@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Barang - {{ barang.nama }}{% endblock %}
+{% block page_title %}Detail Barang{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Detail Barang</h2>
+        <a href="{{ url_for('barang_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Info Barang -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if barang.gambar %}
+                        <img src="{{ url_for('static', filename='uploads/' + barang.gambar) }}"
+                             class="img-fluid rounded mb-3" style="max-height: 200px;" alt="{{ barang.nama }}">
+                    {% else %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center mb-3" style="height: 150px;">
+                            <i class="fas fa-box fa-4x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <h4>{{ barang.nama }}</h4>
+                    <p class="text-muted mb-1"><span class="badge bg-secondary">{{ barang.kode }}</span></p>
+                    <p class="mb-1">Kategori: {{ barang.kategori.nama if barang.kategori else '-' }}</p>
+                    <p class="mb-1">
+                        Kondisi:
+                        {% if barang.kondisi == 'Baik' %}
+                            <span class="badge bg-success">{{ barang.kondisi }}</span>
+                        {% elif barang.kondisi == 'Rusak Ringan' %}
+                            <span class="badge bg-warning">{{ barang.kondisi }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ barang.kondisi }}</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-3">Stok: <strong>{{ barang.jumlah_tersedia }}</strong> tersedia dari {{ barang.jumlah_total }} total</p>
+                    {% if barang.keterangan %}
+                    <p class="text-muted small">{{ barang.keterangan }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- QR Code -->
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <h6><i class="fas fa-qrcode"></i> QR Code</h6>
+                    {% if barang.qr_code %}
+                    <img src="{{ url_for('static', filename='qr/' + barang.qr_code) }}"
+                         class="img-fluid" style="max-width: 180px;" alt="QR {{ barang.kode }}">
+                    {% endif %}
+                    <div class="mt-2">
+                        <a href="{{ url_for('barang_label', id=barang.id) }}" class="btn btn-sm btn-secondary" target="_blank">
+                            <i class="fas fa-print"></i> Cetak Label
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat Peminjaman -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-history"></i> Riwayat Peminjaman Barang Ini
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Tgl Pinjam</th>
+                                    <th>Peminjam</th>
+                                    <th>Kelas/Unit</th>
+                                    <th>Jml</th>
+                                    <th>Rencana Kembali</th>
+                                    <th>Kembali Aktual</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if riwayat %}
+                                    {% for p in riwayat %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ p.tanggal_pinjam.strftime('%d/%m/%Y') }}</td>
+                                        <td>{{ p.peminjam.nama }}</td>
+                                        <td>{{ p.peminjam.kelas_unit or '-' }}</td>
+                                        <td>{{ p.jumlah }}</td>
+                                        <td>{{ p.tanggal_kembali_rencana.strftime('%d/%m/%Y') }}<br><small class="text-muted">{{ p.tanggal_kembali_rencana.strftime('%H:%M') }} WIB</small></td>
+                                        <td>{{ p.tanggal_kembali_aktual.strftime('%d/%m/%Y') if p.tanggal_kembali_aktual else '-' }}</td>
+                                        <td>
+                                            {% if p.status == 'Dikembalikan' %}
+                                                <span class="badge bg-success">{{ p.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">{{ p.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-3">
+                                            Barang ini belum pernah dipinjam
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

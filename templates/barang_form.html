@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Barang{% endblock %}
+{% block page_title %}Form Barang{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">{{ action }} Barang</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Kode Barang <span class="text-danger">*</span></label>
+                            <input type="text" name="kode" class="form-control" 
+                                   value="{% if barang %}{{ barang.kode }}{% endif %}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" class="form-control" 
+                                   value="{% if barang %}{{ barang.nama }}{% endif %}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select name="kategori_id" class="form-select">
+                                <option value="">Pilih Kategori</option>
+                                {% for k in kategori %}
+                                <option value="{{ k.id }}" {% if barang and barang.kategori_id == k.id %}selected{% endif %}>
+                                    {{ k.nama }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah <span class="text-danger">*</span></label>
+                            <input type="number" name="jumlah" class="form-control" min="1"
+                                   value="{% if barang %}{{ barang.jumlah_total }}{% endif %}" required>
+                            {% if barang %}
+                            <small class="text-muted">Tersedia saat ini: {{ barang.jumlah_tersedia }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kondisi</label>
+                            <select name="kondisi" class="form-select">
+                                <option value="Baik" {% if not barang or barang.kondisi == 'Baik' %}selected{% endif %}>Baik</option>
+                                <option value="Rusak Ringan" {% if barang and barang.kondisi == 'Rusak Ringan' %}selected{% endif %}>Rusak Ringan</option>
+                                <option value="Rusak Berat" {% if barang and barang.kondisi == 'Rusak Berat' %}selected{% endif %}>Rusak Berat</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Gambar Barang</label>
+                            <input type="file" name="gambar" class="form-control" accept="image/*">
+                            {% if barang and barang.gambar %}
+                            <small class="text-muted">Gambar saat ini: {{ barang.gambar }}</small>
+                            <div class="mt-2">
+                                <img src="{{ url_for('static', filename='uploads/' + barang.gambar) }}" 
+                                     class="img-thumbnail" style="max-height: 150px;">
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Keterangan</label>
+                            <textarea name="keterangan" class="form-control" rows="3">{% if barang %}{{ barang.keterangan }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('barang_list') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
